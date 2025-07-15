@@ -18,3 +18,15 @@ There will only be one app running per appId.
 | type | Yes | The type of an app. Possible values INTERACTIVE_APP, SYSTEM_APP, HOME_APP. <br><br> INTERACTIVE_APPs are launchable. <br><br> HOME_APPs are also INTERACTIVE_APPS. <br><br> INTERACTIVE_APPs and SYSTEM_APPs are installable |
 | versionString | Yes | The version string of the app. This is a free form non-empty string |
 | | | |
+
+## getLoadedApps Return Result:
+This is pretty much the information coming from the Lifecycle Manager.
+
+| App Info | Visible to External | Details |
+|----------|----------|----------|
+| type | Yes | The type of an app. Possible values INTERACTIVE_APP, SYSTEM_APP <br><br> INTERACTIVE_APPs are launchable  <br><br> HOME_APPs are also INTERACTIVE_APPS <br><br> INTERACTIVE_APPs and SYSTEM_APPs are installable |
+| targetLifecycleState | Yes | The target lifecycle state of an app |
+| lifecycleState | Yes | The current lifecycle state of a loaded app.  This is optional.  Valid values also include transitional states |
+| appInstanceId | Yes | An id representing the instance of a loaded application (but not running) |
+| appId | Yes | The ID of an app |
+| activeSessionId | Yes | A session id representing the instance of this application when active.  This is only present when active (ACTIVE, ACTIVATE_REQUESTED, and DEACTIVATE_REQUESTED).  This is optionally returned. |
