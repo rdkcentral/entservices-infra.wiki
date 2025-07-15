@@ -63,3 +63,51 @@ This is pretty much the information coming from the Lifecycle Manager.
 | getAppMetadata | appId - string <br><br> metaData - string (the name of the meta-data) |result - string <br><br> returns: Core::ERROR_NONE on success and Core::ERROR_GENERAL on error| Retrieves meta data about an installed app |
 | getAppProperty | appId - string <br><br> key - string (the name of the property to get) |result - string <br><br> returns: Core::ERROR_NONE on success and Core::ERROR_GENERAL on error |Gets a property for a given app <br><br> Examples: pinlock, inactivePriority|
 | setAppProperty |appId - string <br><br> key - string (the name of the property to get) <br><br> value - the property value to set, this can be a boolean, number, string or object type | returns: Core::ERROR_NONE on success and Core::ERROR_GENERAL on error |Sets a property for a given app <br><br> These properties need to be persisted <br><br> This can be used to set an app's priority. This can be used to set hibernation delay|
+
+
+## App Manager Policies
+Each app will have a priority.  For example: Netflix and YouTube will be priority 1 and all other interactive apps will be priority 2.  The top priority of level 2 will be determined based on last used time.
+
+If a priority level 1 app needs to be unloaded then last used time will be used to determine which level 1 app to unload.  The oldest used apps will be hibernated.
+
+The actual last used time is not used to determine policy.  Instead, an ordered list of apps based on when they were last active is used.
+
+If we need to terminate a hibernated app then we simply kill it.
+
+
+
+### Priority levels:
+
+0 - A system app that cannot be stopped.  If a level 0 app terminates then the system will be broken.  Interactive apps will never be a level 0.
+
+1 - Will always be preloaded and won't be kicked out in preference to keeping a priority 2 app preloaded.  Level 1 apps will always be first picked to be preloaded.
+
+2 - Are all equal and fill in the available RAM.  The last used time will be used to determine the higher priority apps of level 2.
+
+
+### State Decision Policies
+Preload Policy - based on priority level and last used time
+
+Hibernation Policy - based on last used and is irrespective of priority level.  The only exception is priority level 0 apps which are never hibernated.  If the App Manager is told to hibernate a system app (using the hibernateSystemApp API) then it will.
+
+Terminate Policy - based on priority level and last used time.  E.g. Level 2 apps that were the least recently used (last active time) are terminated first.  If there are no level 2 apps and we need RAM then level 1 apps can be terminated based on least recently used.  
+
+Hibernation Termination Policy - A wake is not required to terminate a hibernated app
+
+Suspend Delay Policy - there should be a defined delay to move an app to suspend state assuming there is enough resources.  The suspend delay period will not be honored if resources are needed.  If an active app is moved into the running state then it will not be moved into the suspended state until after the delay period
+
+
+
+Priority is for preloading and keep loaded.
+
+Time is used for moving apps to hibernated state.
+
+
+
+| Property Name | Type | Description |
+|----------|----------|----------|
+| maxRunningApps | integer | Provides access to the the maximum number of apps to maintain in the running or suspended state.|
+| maxHibernatedApps | integer | Provides access to the the maximum number of apps to maintain in the hibernated state. |
+| maxHibernatedFlashUsage | integer | Provides access to the the max size of flash to use for hibernated apps. The value is in mebibytes. |
+| maxInactiveRamUsage | integer | Provides access to the the max amount of ram available for inactive apps. The value is in mebibytes. |
+
