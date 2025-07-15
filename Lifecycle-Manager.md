@@ -73,3 +73,24 @@ This interface is used to generate COM-RPC code.  A JSON-RPC implementation will
 | killApp | appInstanceId - string (UUID) | returns: Core::ERROR_NONE on success and Core::ERROR_GENERAL on error |          |
 | sendIntentToActiveApp | appInstanceId - string (UUID) <br><br> intent - string | returns: Core::ERROR_NONE on success and Core::ERROR_GENERAL on error <br><br> errorReason - string | Sends arguments to a launched app.  This API is used for sending deeplinks to an application.  This can only be sent to an active app.  This method does nothing if the app is not active, and an errorReason is returned. |
 
+
+### ILifecycleManagerState Interface
+Notifications that the Firebolt gateway listens to on Lifecycle Manager
+#### Notifications
+
+| Method Name | Arguments | Returns | Description |
+|----------|----------|----------|----------|
+| onAppLifecycleStateChanged | appId - string <br><br> appInstanceId - uint_128 (UUID) <br><br> oldLifecycleState - enum <br><br> newLifecycleState - enum <br><br> navigationIntent - string (optional.  is present when newLifecycleState is activate_requested)| None | Notifies the new state and the Firebolt gateway will do what it needs to do.  This is a traditional notification |
+
+### ILifecycleManagerState Interface
+Interface Methods for the Firebolt gateway to call on Lifecycle Manager
+
+
+
+| Method Name | In Parameters | Returns | Description |
+|----------|----------|----------|----------|
+| appReady | appId - string | returns: Core::ERROR_NONE on success and Core::ERROR_GENERAL on error | Called in app is ready |
+| closeApp | appId - string <br><br> closeReason - enum (UserExit, Error, KillAndRun, KillAndActivate) | returns: Core::ERROR_NONE on success and Core::ERROR_GENERAL on error | A call to the Lifecycle Manager to request an app is killed.  KillAndRun and KillAndActivate are for Netflix use cases (this allows for an app to be run again)|
+
+
+
