@@ -448,7 +448,7 @@ None
 | onHidden | appInstanceId - string | Sent when the app becomes hidden|
 
 
-
+### Interface Methods
 
 | Method Name | In Parameters | Returns | Description |
 |----------|----------|----------|----------|
@@ -466,3 +466,35 @@ None
 | resetInactivityTime | None | returns: Core::ERROR_NONE on success and Core::ERROR_GENERAL on error  | Resets the inactivity notification interval. |
 | renderReady | appInstanceId - string | returns: Core::ERROR_NONE on success and Core::ERROR_GENERAL on error  |  Returns true if the application has rendered first frame, false if it has not yet. <br><br> This will return the desired value for onReady |
 | enableDisplayRender | appInstanceId - string <br><br> enable - boolean | returns: Core::ERROR_NONE on success and Core::ERROR_GENERAL on error | This will enable/disable the rendering of a Wayland display in the window manager.  The default value is true (enabled) <br><br> When switching between disabled → enabled then the window manager will send a new onReady event on first frame <br><br> A display's render will be disabled when in a suspended state. |
+
+
+## Overlays
+The window manager allows for overlays of a privileged app by setting a flag on a Wayland surface.  By default, all applications are rendered by the window manager as standard clients in their given z-order.  However, privileged applications have the ability to create an overlay Wayland surface.  This ability provides the system user interface to have a common look and feel by allowing a controlling app to render the main UI experience plus any dialogs or popups. 
+
+ 
+
+Alternatively, a controlling app can have business logic to display other applications as overlays by using the available window manager APIs.  Both approaches are supported.
+
+ 
+
+If the controlling (or privileged) application designates one of its surfaces as an overlay then the RDK window manager will use virtual embedded compositors to properly show the overlay.  Virtual embedded compositors allows a Wayland client (e.g. the controlling application) to connect to a single Wayland display.  Some of the client’s surfaces can be added to one virtual embedded compositor and others can be added to another one.  By default, virtual embedded compositors will not be used.  However, if an application chooses to mark one of its surfaces as an overlay surface then the RDK window manager will create two virtual embedded compositors from the Wayland compositor that the application is connected to.  The main UI (or standard surfaces) will be grouped with one virtual embedded compositor, and the overlay surface will be added to a second virtual embedded compositor.  The virtual embedded compositor for the standard surfaces will be rendered in the specified z-order for the client.  The virtual embedded compositor for the overlays will be rendered after all the other application Wayland compositors are rendered.  Please note the focus rules for the overlay surface for key input.
+
+<img width="735" height="475" alt="image" src="https://github.com/user-attachments/assets/c498e822-5de0-47d1-b523-211737e68a73" />
+
+## Watermarking
+By default, watermarking is not enabled on a video surface.  If watermarking is enabled on a Firebolt video surface then that video surface is moved into its own virtual embedded compositor.  The z-order of the standard surface (for graphics) and the Firebolt video surface is specified by the Firebolt surface’s z-order value.
+
+If watermarking is enabled for a Firebolt video surface then the RDK window manager will render the virtual embedded compositor (in the correct z-order) and then it will next render the watermark on top of it.
+
+
+## Graphics Windows
+Graphical windows are Wayland displays that allow Wayland clients to connect to them.  All the available properties for graphical windows can be found in the API section.
+
+
+
+## Firebolt Video Surfaces
+A controlling (or privileged) application has the ability to create Firebolt video windows using the firebolt_shell Wayland interface.  If the application calls get_firebolt_video_surface then the Firebolt shell will turn the wl_surface into a firebolt_surface wrapper around a hardware video surface.  The RDK window manager will also allow watermarking to be rendered over a video surface.  
+
+
+## Key Handling
+The window manager allows for privileged applications to register for key events that they may be interested in even if they are not the focused application.  By default, all key events go to the currently focused application.  However, an application can request to intercept a key if desired.  If the key is intercepted then the focused app will not receive the key event unless if it intercepts the key as well.
