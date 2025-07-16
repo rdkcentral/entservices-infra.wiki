@@ -427,3 +427,42 @@ None
    <arg name="owner" type="int" summary="owner id"/>
 </event>
 ```
+
+
+
+# Thunder Interfaces
+## IWindowManager Interface
+
+### Notification Methods
+
+
+| Method Name | Arguments | Description |
+|----------|----------|----------|
+| onConnected | appInstanceId - string | Triggered when an app is connected to a Wayland display  |
+| onDisconnected | appInstanceId - string | Triggered when an app is disconnected from a Wayland display |
+| onReady | appInstanceId - string | Triggered when an app has made its first graphics visible on a Wayland display |
+| onUserInactivity | minutes - integer | Triggered when a device has been inactive for a period of time. This event is broadcasted at the frequency specified by setInactivityInterval if the device is not active. The default frequency is 15 minutes. |
+| onFocus| appInstanceId - string | Sent when the app receives focus |
+| onBlur | appInstanceId - string | Sent when the app removes focus |
+| onVisible | appInstanceId - string | Sent when the app becomes visible |
+| onHidden | appInstanceId - string | Sent when the app becomes hidden|
+
+
+
+
+| Method Name | In Parameters | Returns | Description |
+|----------|----------|----------|----------|
+| createDisplay | appInstanceId - string <br><br> displayName - string <br><br> displayWidth - integer <br><br> displayHeight - integer <br><br> virtualWidth - integer <br><br> virtualHeight - integer <br><br> ownerId (optional) - integer | returns: Core::ERROR_NONE on success and Core::ERROR_GENERAL on error | Creates a display for an application to connect to <br><br> If the optional ownerId is set then the Window Manager will set the Wayland socket owner to the ownerId value. |
+| setFocus | appInstanceId - string | returns: Core::ERROR_NONE on success and Core::ERROR_GENERAL on error | Sets the focus to the app with the app id |
+| setVisible | appInstanceId - string <br><br> visible - boolean | returns: Core::ERROR_NONE on success and Core::ERROR_GENERAL on error | Sets the visibility of an app |
+| getApps | None | returns: Core::ERROR_NONE on success and Core::ERROR_GENERAL on error | Returns a list of app clients connected to the window manager |
+| addKeyIntercepts | appInstanceId - string <br><br> keyCode- integer <br><br> modifiers - array of string with modifier names ("shift", "alt", "ctrl", etc) <br><br> focusOnly - boolean - only intercept the key if the app is focused <br><br> propagate - boolean - send the key down to other apps that are listening for this key (or not).  the focused app will receive the key first | returns: Core::ERROR_NONE on success and Core::ERROR_GENERAL on error | Adds a key intercept to the client application specified. The keys are specified by a key code and a set of modifiers. Regardless of the application that has focus, key presses that match the key code and modifiers will be sent to the client application. |
+| removeKeyIntercept | appInstanceId - string <br><br> keyCode- integer <br><br> modifiers - array of string with modifier names ("shift", "alt", "ctrl", etc) | returns: Core::ERROR_NONE on success and Core::ERROR_GENERAL on error | emoves a key intercept |
+| generateKey | appInstanceId - string <br><br> keyCode- integer <br><br> modifiers - array of string with modifier names ("shift", "alt", "ctrl", etc) <br><br> duration - float| returns: Core::ERROR_NONE on success and Core::ERROR_GENERAL on error | Triggers the key events (key press and release). |
+| setZOrder | appInstanceId - string <br><br> zOrder - integer| returns: Core::ERROR_NONE on success and Core::ERROR_GENERAL on error | Sets the z-order of an app |
+| getZOrder | appInstanceId - string | returns: Core::ERROR_NONE on success and Core::ERROR_GENERAL on error | Returns the z-order of an app |
+| enableInactivityReporting | enable - boolean | returns: Core::ERROR_NONE on success and Core::ERROR_GENERAL on error  | Enable inactivity reporting |
+| setInactivityInterval | interval - integer (in minutes) | returns: Core::ERROR_NONE on success and Core::ERROR_GENERAL on error  | Sets the inactivity notification interval.  The interval is in minutes |
+| resetInactivityTime | None | returns: Core::ERROR_NONE on success and Core::ERROR_GENERAL on error  | Resets the inactivity notification interval. |
+| renderReady | appInstanceId - string | returns: Core::ERROR_NONE on success and Core::ERROR_GENERAL on error  |  Returns true if the application has rendered first frame, false if it has not yet. <br><br> This will return the desired value for onReady |
+| enableDisplayRender | appInstanceId - string <br><br> enable - boolean | returns: Core::ERROR_NONE on success and Core::ERROR_GENERAL on error | This will enable/disable the rendering of a Wayland display in the window manager.  The default value is true (enabled) <br><br> When switching between disabled → enabled then the window manager will send a new onReady event on first frame <br><br> A display's render will be disabled when in a suspended state. |
