@@ -86,3 +86,15 @@ This interface is used to generate JSON-RPC code. This API is used by the system
 |----------|----------|----------|----------|
 | onAppInstallationStatus | None | array - object (as a string) <br> - packageId - string <br> - version - string <br> - state - enum <br> -- installed <br> -- uninstalled <br> -- installFailure <br> -- uninstallFailure <br> - failReason - enum (optional) <br> -- signatureVerificationFailure <br> -- persistenceFailure | Emitted when the Installation status of a queued requested has changed, including if it's terminated either gracefully or via a crash. |
 
+
+### Interface Methods
+| Method Name | In Parameters | Out Parameters | Description |
+|----------|----------|----------|----------|
+| install | packageId - string <br><br> version - string <br><br> additionalMetadata <br> -Name/Value pairs <br><br> fileLocator - string | returns: Core::ERROR_NONE on success and Core::ERROR_GENERAL on error <br><br>failReason - enum (optional) <br> -signatureVerificationFailure <br> -packageMismatchFailure <br> -invalidMetadataFailure <br> -persistenceFailure | additionalMetadata can be customized per partner like Rogers vs Comcast which can be used alongside the package manifest.  PreloadPriority can be different per partner.|
+| uninstall | packageId - string  | returns: Core::ERROR_NONE on success and Core::ERROR_GENERAL on error <br><br> errorReason-string| Locked app can be uninstalled but it has to wait till the app is unloaded. When the lock count becomes zero, state will be verified for UninstallBlocked and then cleaned up. <br><br>App is not installed is an error. |
+| listPackages | None | returns: Core::ERROR_NONE on success and Core::ERROR_GENERAL on error <br><br> packages - [ { <br><br> packageId - string <br><br> version - string <br><br> packageState - PackageLifecycleState Enum <br><br> digest - string  <br><br> sizeKb - long <br><br> } ] | |
+| config | packageId - String <br><br> version - String| returns: Core::ERROR_NONE on success and Core::ERROR_GENERAL on error <br><br> configObject - Runtime Config Object | |
+| packageState | packageId - String <br><br> version - string | returns: Core::ERROR_NONE on success and Core::ERROR_GENERAL on error <br><br> state - enum ( <br><br> Installing <br><br> InstallationBlocked <br><br> Installed <br><br> UnInstalling <br><br> UnInstalled <br><br> ) | If no package is installed it should throw an error. |
+
+
+
