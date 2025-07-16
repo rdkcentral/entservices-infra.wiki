@@ -1,0 +1,429 @@
+# Overview
+The RDK-E platform provides a window manager for the RDK community and EntOS.  The window manager is responsible for creating Wayland displays, application composition, managing windows, and input / focus handling. 
+
+The window manager is an open-source component and is available for the RDK community.
+
+
+
+## Wayland
+The window manager will support application composition and graphical manipulation of Wayland clients.  Wayland is a communication protocol that defines the communication between clients (applications) and a compositor (display server).  All graphical applications will run as Wayland clients on the RDK.  These include native applications, web & Lightning applications (where the browser is a Wayland client), Luna applications, Android applications, and others.  Third party applications will only use Wayland client APIs (libwayland-client & libwayland-egl) and Essos APIs (Essos and westeros-sink), but they will not have access to any of the Westeros / Wayland window manager extensions.
+
+
+
+## Westeros
+Westeros is a light-weight Wayland compositor and is the Wayland compositor available on the RDK. It uses the Wayland protocols, and it is designed to be compatible with applications built to use Wayland compositors. It implements a library that enables an application to create one or more Wayland displays. It supports the creation of normal, nested, and embedded Wayland compositors. A normal compositor displays its composited output to the screen, while a nested compositor sends its composited output to another compositor as a client surface. An embedded compositor allows the application that has created the embedded Wayland compositor to incorporate its composited output into the applications UI.
+
+
+
+## Thunder Plugin
+The window manager will run inside a Thunder plugin, and it can be activated using the Thunder/WPEFramework APIs.  The window manager itself will be compiled into a shared library.  The window manager Thunder plugin will load the window manager’s shared library file after the plugin has been activated.  After the window manager shared library is loaded then the Thunder plugin will call the needed window manager APIs to start the native window manager.  On startup, there will be a systemd service that will be responsible for activating the window manager Thunder plugin after the Thunder framework is available.
+
+ 
+
+The window manager will expose its APIs using the Wayland protocol (using Westeros extensions) and Thunder RPC.  Both means should call the exact same native window manager C/C++ API.  For example, the window manager will expose a public C/C++ API called setProperties.  The Thunder plugin will expose a Thunder RPC API called setProperties and there will be a Westeros Wayland extension called set_properties.  If the Thunder RPC setProperties method is called by an application then the Thunder plugin should call the window manager’s C/C++ setProperties API exposed by the window manager’s share library file.  In a similar fashion, if the window manager’s Wayland extension API is called then the window manager should call its C/C++ setProperties API method.  This will ensure that the same path for handling window manager calls is used for both the Wayland and Thunder RPC IPC paths.  Please refer to the diagrams below for more detail.
+
+
+
+Window Manager Communication
+<img width="980" height="453" alt="image" src="https://github.com/user-attachments/assets/bcc7c242-2e5b-43f0-8a62-7bfb7f3cc211" />
+
+
+
+ 
+
+Window Manager IPC to Native APIs
+<img width="916" height="655" alt="image" src="https://github.com/user-attachments/assets/03f47548-ddc5-4102-9379-aa46ad03e4d3" />
+
+
+# Interfaces
+
+
+## Wayland Interfaces
+Below are the Firebolt shell, surface, and window manager APIs available using Wayland & Westeros Extensions. 
+
+## Interface: firebolt_shell
+
+### Enums
+
+```
+<enum name="firebolt_surface_type">
+    <description summary=" surface types"> 
+        Describes the surface type and passed to the get_firebolt_surface
+    </description>
+    <entry name="standard" value="1" summary="a regular surface"/>
+    <entry name="video" value="2" summary="a video surface"/>
+    <entry name="popup" value="3" summary="Display on top of all other surfaces.  Does not have input focus."/>
+    <entry name="notification" value="4" summary="Display on top of all other surfaces.  Receives input focus."/>
+</enum>
+```
+
+### Requests
+
+```
+<request name="get_firebolt_surface">
+    <description summary="create a firebolt shell surface from a surface">
+        Create a firebolt_surface wrapper around wl_surfaces
+    </description> 
+    <arg name="id" type="int" />     
+    <arg name="surface" type="uint"/>
+    <arg name="type" type="uint" enum="firebolt_surface_type"/>
+</request>
+```
+
+### Events
+```
+<event name="firebolt_video_surface_id">
+   <description summary="sent in reply to a get_firebolt_surface request for video surfaces">
+        Returns a video id string if a video surface is requested from the get_firebolt_surface request
+   </description>
+    <arg name="id" type="int" summary="id of surface"/> 
+   <arg name="video_id" type="string" summary="the video id for identifying the hardware video surface"/>
+</event>
+```
+
+```
+<event name="firebolt_video_surface_id">
+   <description summary="sent in reply to a get_firebolt_surface request for video surfaces">
+        Returns a video id string if a video surface is requested from the get_firebolt_surface request
+   </description>
+    <arg name="id" type="int" summary="id of surface"/> 
+   <arg name="video_id" type="string" summary="the video id for identifying the hardware video surface"/>
+</event>
+```
+
+```
+<event name="on_focus">
+   <description summary="sent when a display is focused">
+   </description>
+</event>
+```
+
+```
+<event name="on_blur">
+   <description summary="sent when a display is blurred">
+   </description>
+</event>
+```
+
+
+## Interface: firebolt_surface
+
+### Enums
+
+```
+<enum name="firebolt_surface_visibility">
+    <description summary="surface visibility">
+       Passed as the visibility argument for the set_visible request.
+    </description>
+    <entry name="hide" value="0" summary="hide the surface"/>
+    <entry name="show" value="1" summary="show the surface"/>
+</enum>
+```
+
+### Requests
+
+```
+<request name="destroy" type="destructor">
+    <description summary="destroy the firebolt_surface">
+        Destroy the firebolt_surface object. This removes the
+        association with the underlying wl_surface or hardware video
+        surface and removes the surface from the composition.
+    </description>
+</request>
+```
+
+```
+<request name="set_name">
+    <description summary="set the name of the firebolt_surface">
+        Sets the name of the surface
+    </description>
+    <arg name="name" type="string"/>
+</request>
+```
+
+```
+<request name="set_visible">
+    <description summary="set the visibility of the surface">
+        Setting to 0 makes the surface not visible.
+    </description>
+    <arg name="visible" type="uint" enum="firebolt_surface_visibility"/>
+</request>
+```
+
+```
+<request name="set_bounds">
+    <description summary="set the surface bounds">
+        The surface bounds of a surface is its composited pixel
+        position and dimensions.  If unset then the surface is set
+        to the top left, with width and height that match the underlying
+        surface dimensions.
+ 
+        The width and height of the effective surface bounds must be
+        greater than zero. Setting an invalid size will raise an
+        invalid_size error.
+    </description>
+    <arg name="x" type="int"/>
+    <arg name="y" type="int"/>
+    <arg name="width" type="int"/>
+    <arg name="height" type="int"/>
+</request>
+```
+
+```
+<request name="set_crop">
+    <description summary="set the cropping of the surface within the surface">
+        Sets the cropping of a given surface.
+ 
+        Cropping works on an arbitrary scale, not on pixels. The input
+        surface is defined as a rectangle with width and height of 1.0
+        and therefore all cropping values should be fixed point
+        values between 0.0 and 1.0 inclusive.
+ 
+        For example to crop the top right quarter of the video
+        then set (x, y, width, height) to (0.5, 0.0, 0.5, 0.5).
+    </description>
+    <arg name="sx" type="fixed"/>
+    <arg name="sy" type="fixed"/>
+    <arg name="swidth" type="fixed"/>
+    <arg name="sheight" type="fixed"/>
+</request>
+```
+
+```
+<request name="set_zorder">
+    <description summary="set the relative z-order of the surface">
+        Sets the z-order of the surface relative to other surfaces within
+        the client’s display.
+ 
+    </description>
+    <arg name="zorder" type="fixed"/>
+</request>
+```
+
+```
+<request name="set_opacity">
+    <description summary="set surface opacity">
+        Sets the opacity of the surface.  It may not be possible to set the opacity on hardware video surfaces.
+ 
+        The opacity should be in the range of 0.0 - 1.0 inclusive.
+    </description>
+    <arg name="opacity" type="fixed"/>
+</request>
+```
+
+### Events
+None
+
+
+## Interface: firebolt_wm
+
+### Enums
+None
+
+### Requests
+
+```
+<request name="set_properties">
+   <arg name="id" type="string" summary="id of the app or group"/>
+   <arg name="x" type="int" summary="the left position of the surface in pixel screen coordinates"/>
+   <arg name="y" type="int" summary="the top position of the surface in pixel screen coordinates"/>
+   <arg name="width" type="uint" summary="the width of the graphics surface in pixel screen coordinates"/>
+   <arg name="height" type="uint" summary="the height of the graphics surface in pixel screen coordinates"/>     
+   <arg name="render_width" type="uint" summary="the width of the graphics rendering"/>
+   <arg name="render_height" type="uint" summary="the height of the graphics surface in pixel screen coordinates"/>            
+   <arg name="opacity" type="fixed" summary="opacity factor"/>
+   <arg name="zorder" type="int" summary="location in the z-order"/>
+   <arg name="visible" type="int" summary="the visibility of the surface"/>
+   <arg name="crop_x" type="fixed" summary="the cropping left insert (before scale?)"/>
+   <arg name="crop_y" type="fixed" summary="the cropping top insert (before scale?)"/>
+   <arg name="crop_width" type="fixed" summary="the cropping width (before scale?)"/>
+   <arg name="crop_height" type="fixed" summary="the cropping height (before scale?)"/>
+</request>
+```
+
+```
+<request name="create">
+    <description summary="set surface opacity">
+        Defaults:
+        x, y = 0
+        Width, height, display width, display height = device resolution
+        Opacity = 1.0
+      Visible = false
+      Z-order = topmost + 1
+      Crop_x, crop_y = 0
+      Crop_width, crop_height = 1.0
+    </description>
+ 
+   <arg name="id" type="string" summary="id of the app or group"/>
+</request>
+```
+
+```
+<request name="create_with_bounds">
+   <arg name="id" type="string" summary="id of the app or group"/>
+   <arg name="x" type="int" summary="the left position of the surface in pixel screen coordinates"/>
+   <arg name="y" type="int" summary="the top position of the surface in pixel screen coordinates"/>
+   <arg name="width" type="uint" summary="the width of the graphics surface in pixel screen coordinates"/>
+   <arg name="height" type="uint" summary="the height of the graphics surface in pixel screen coordinates"/>                
+</request>
+```
+
+```
+<request name="create_with_properties">
+   <arg name="id" type="string" summary="id of the app or group"/>
+   <arg name="x" type="int" summary="the left position of the surface in pixel screen coordinates"/>
+   <arg name="y" type="int" summary="the top position of the surface in pixel screen coordinates"/>
+   <arg name="width" type="uint" summary="the width of the graphics surface in pixel screen coordinates"/>
+   <arg name="height" type="uint" summary="the height of the graphics surface in pixel screen coordinates"/>  
+   <arg name="display_width" type="uint" summary="the width of the Wayland’s display"/>
+   <arg name="display_height" type="uint" summary="the height of the Wayland’s display "/>
+   <arg name="opacity" type="fixed" summary="opacity factor"/>
+   <arg name="zorder" type="int" summary="location in the z-order"/>
+   <arg name="visible" type="int" summary="the visibility of the surface"/>
+   <arg name="crop_x" type="fixed" summary="the cropping left insert"/>
+   <arg name="crop_y" type="fixed" summary="the cropping top insert"/>
+   <arg name="crop_width" type="fixed" summary="the cropping width"/>
+   <arg name="crop_height" type="fixed" summary="the cropping height"/>
+   <arg name="focused" type="int" summary="focused"/>
+</request>
+```
+
+```
+<request name="destroy">
+   <arg name="id" type="string" summary="id of the display to destroy"/>
+</request>
+```
+
+```
+<request name="set_client_bounds">
+   <description summary="sets client window bounds">
+        Sets client window bounds for rendering.  The client will be rendered inside these bounds without a change to its Wayland display size
+   </description>
+   <arg name="id" type="string"
+        summary="Id of the app"/>
+   <arg name="x" type="int"
+        summary="the left position of the surface in pixel screen coordinates"/>
+   <arg name="y" type="int"
+        summary="the top position of the surface in pixel screen coordinates"/>
+   <arg name="width" type="uint"
+        summary="the width of the graphics surface in pixel screen coordinates"/>
+   <arg name="height" type="uint"
+        summary="the height of the graphics surface in pixel screen coordinates"/>                
+</request>
+```
+
+```
+<request name="set_client_display_bounds">
+   <description summary="sets client window bounds">
+        Sets client window bounds. This will change the size of a client’s Wayland display
+   </description>
+   <arg name="id" type="string"
+        summary="Id of the app"/>
+   <arg name="width" type="uint"
+        summary="the width of an app’s Wayland display"/>
+   <arg name="height" type="uint"
+        summary="the height of an app’s Wayland display"/>                
+</request>
+```
+
+```
+<request name="set_client_focus">
+    <description summary="sets a client to be the focused app" /> </description>
+    <arg name="id" type="string" summary="Id of the app to focus"/>
+</request>
+```
+
+```
+<request name="get_properties">
+   <arg name="id" type="string" summary="id of the client or group"/>
+</request>
+```
+
+```
+<request name="get_focused_client">
+   <description summary="get the focused client id">
+</request>
+```
+
+```
+<request name="get_clients">
+   <description summary="returns a list of client ids">
+</request>
+```
+
+```
+<request name="set_owner">
+   <arg name="id" type="string" summary="id of the app"/>
+   <arg name="owner" type="int" summary="the owner id"/>
+<request>
+```
+
+```
+<request name="get_owner">
+   <arg name="id" type="string" summary="id of the app"/>
+</request>
+```
+
+
+### Events
+
+```
+<event name="client_properties">
+   <arg name="id" type="string" summary="Id of the app"/>
+   <arg name="x" type="int" summary="the left position of the surface in pixel screen coordinates"/>
+   <arg name="y" type="int" summary="the top position of the surface in pixel screen coordinates"/>
+   <arg name="width" type="uint" summary="the width of the graphics surface in pixel screen coordinates"/>
+   <arg name="height" type="uint" summary="the height of the graphics surface in pixel screen coordinates"/>                
+   <arg name="opacity" type="fixed" summary="opacticty factor"/>
+   <arg name="zorder" type="int" summary="location in the z-order"/>
+   <arg name="visible" type="int" summary="the visibility of the surface"/>
+   <arg name="crop_x" type="fixed" summary="the cropping left insert"/>
+   <arg name="crop_y" type="fixed" summary="the cropping top insert"/>
+   <arg name="crop_width" type="fixed" summary="the cropping width"/>
+   <arg name="crop_height" type="fixed" summary="the cropping height"/>
+   <arg name="textured" type="int" summary="boolean for whether should use textured graphics (fbo or video) or not"/>
+</event>
+```
+
+```
+<event name="focused_client">
+   <description summary="sent in reply to a get_focused_client request">
+        Returns the focused client id.  Empty string means no focused client
+   </description>
+   <arg name="id" type="string" summary="focused client id"/>
+</event>
+```
+
+```
+<event name="clients">
+   <description summary="sent in reply to a get_clients request">
+        Returns list of clients
+   </description>
+   <arg name="id" type="string" summary="comma separated list of client ids"/>
+</event>
+```
+
+```
+<event name="client_connected">
+   <description summary="sent when an app is connected to a Wayland display">
+   </description>
+   <arg name="id" type="string" summary="app / client id"/>
+</event>
+```
+
+```
+<event name="client_disconnected">
+   <description summary="sent when an app is disconnected from a Wayland display">
+   </description>
+   <arg name="id" type="string" summary="app / client id"/>
+</event>
+```
+
+```
+<event name="client_owner">
+   <description summary="sent for the response of get_owner">
+   </description>
+   <arg name="id" type="string" summary="app / client id"/>
+   <arg name="owner" type="int" summary="owner id"/>
+</event>
+```
