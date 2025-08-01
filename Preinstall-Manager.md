@@ -1,6 +1,9 @@
 # Overview
 
 
+## IPreinstallManager Interface
+This interface is used to generate JSON-RPC code. This API is used by the SceneSet to check for apps to preinstall on bootup.
+
 ## Notification Methods
 
 | Method Name | Arguments | Notifies | Description |
