@@ -36,7 +36,6 @@ This is pretty much the information coming from the Lifecycle Manager.
 | onAppInstalled | appId - string <br><br> appInstanceId - uint_128 (UUID)| Triggered when an app is terminated |
 | onAppUninstalled | appId - string | Triggered when a launchable app has been uninstalled. Apps may be uninstalled while running, uninstalling an app doesn't force it to close.|
 | onAppLifecycleStateChanged | appId - string <br><br> appInstanceId - uint_128 (UUID)  <br><br> newState - enum <br><br> oldState  - enum <br><br> errorReason - enum | Triggered whenever there is a change in the lifecycle state of a running app. <br><br> If there is an error then the newState will be unloaded and the error enum is populated with the corresponding error|
-| onAppLaunchRequest | appId - string <br><br> intent - string (JSON object) <br><br> source - string | Triggered when an app launch request is received from an external component. For example DIAL launch request, or app to app launch requested from a running Firebolt app.|
 | onAppUnloaded | appId - string <br><br>version - string | Triggered when a new launchable app is installed for the first time or a different version is installed.|
 
 
@@ -60,7 +59,6 @@ This is pretty much the information coming from the Lifecycle Manager.
 | sendIntent |appId - string <br><br> intent - string (the message to pass to the app).  JSON object | returns: Core::ERROR_NONE on success and Core::ERROR_GENERAL on error | Sends an intent to a loaded app, a message will typically be a firebolt intent / deeplink <br><br> The use case today is that sendIntent is used for ACTIVE apps, but intents can be sent to apps that are in non-ACTIVE state too |
 | clearAppData | appId - string | returns: Core::ERROR_NONE on success and Core::ERROR_GENERAL on error | Clears all persistent data for a single app.  This includes local storage and secured storage app |
 | clearAllAppData | None | returns: Core::ERROR_NONE on success and Core::ERROR_GENERAL on error | Clears all persistent data for all apps |
-| getAppMetadata | appId - string <br><br> metaData - string (the name of the meta-data) |result - string <br><br> returns: Core::ERROR_NONE on success and Core::ERROR_GENERAL on error| Retrieves meta data about an installed app |
 | getAppProperty | appId - string <br><br> key - string (the name of the property to get) |result - string <br><br> returns: Core::ERROR_NONE on success and Core::ERROR_GENERAL on error |Gets a property for a given app <br><br> Examples: pinlock, inactivePriority|
 | setAppProperty |appId - string <br><br> key - string (the name of the property to get) <br><br> value - the property value to set, this can be a boolean, number, string or object type | returns: Core::ERROR_NONE on success and Core::ERROR_GENERAL on error |Sets a property for a given app <br><br> These properties need to be persisted <br><br> This can be used to set an app's priority. This can be used to set hibernation delay|
 
