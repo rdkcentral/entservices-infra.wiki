@@ -5,16 +5,16 @@ The Package Manager is responsible for maintaining the installation/uninstallati
 In this below section the term "Plugin" would explicitly refer to the Package Manager Thunder Plugin.
 
 ## Installation / Uninstallation
-Plugin does not contain business logic or decision-making policies regarding App Installation or Uninstallation.  Instead, the EntOS Store would drive the installation/uninstallation process and App Manager provides the direction of when an App can be safely installed when it is currently in use. 
+Plugin does not contain business logic or decision-making policies regarding App Installation or Uninstallation.  Instead, the the app layer would drive the installation/uninstallation process and App Manager provides the direction of when an App can be safely installed when it is currently in use. 
 
 Plugin should reuse the [libpackage.so](http://libpackage.so/) same as Runtime Manager, which will verify the signature of the Package before installation and decompression.
 
 Plugin should replace the package unless its locked.
 
-Should an app installation fail, the Plugin will notify the subscriber (EntOS Store) along with the failure reason. App Installation can fail for many reasons
+Should an app installation fail, the Plugin will notify the subscriber along with the failure reason. App Installation can fail for many reasons
 
 signatureVerificationFailure - package didn't have the same signature expected.
-packageMismatchFailure - EntOs package and version didnt match the version provided by package.
+packageMismatchFailure - Package and version didnt match the version provided by package.
 invalidMetadataFailure - Metadata(Config.xml) inside the package was not valid.
 persistenceFailure - There were problems in persisting the new app due to storage space or disk error.
 Plugin should update the configuration in disk during install to allow faster indexing and launching of the apps.
@@ -43,7 +43,7 @@ Install Blocked Apps - This could be both system app and other apps which was no
 ## State Management
 Plugin should manage a Caching mechanism to empower fast launching of apps. Widget packages are always signature verified before decompression, maintaining a cache enables a faster turnaround during launch process.
 
-After Boot, the Plugin should update the status of the [Apps Thunder Subsystem ](https://rdkcentral.github.io/Thunder/plugin/subsystems/)once the cache is ready. EntOs and App Manager can listen to the status of Thunder Subsystem.
+After Boot, the Plugin should update the status of the [Apps Thunder Subsystem ](https://rdkcentral.github.io/Thunder/plugin/subsystems/)once the cache is ready. App Manager can listen to the status of Thunder Subsystem.
 
 Plugin can store the state of the package configuration during boot in secure persistence(/opt/persistent/secure). Plugin can set a flag for devices which are migrating from AI, this could help in faster bootstrap on the consecutive reboot.
 
@@ -68,7 +68,7 @@ Plugin should manage a Runtime State of the below information
 # Responsibilities
 The Package Manager has the following responsibilities:
 
-The Package Manager must serve an interface for the EntOS Store, facilitating the installation and uninstallation of apps.
+The Package Manager must serve an interface for the store in the app layer, facilitating the installation and uninstallation of apps.
 The Package Manager must authenticate the signature of a Package prior to its install and read operations using the libpackage library. 
 The Package Manager must recognize the difference between pre-installed and user-installed packages.
 The Package Manager must serve a package data interface for various components, including App Manager, with details such as the roster of installed apps, file system consumption, and additional metadata.
@@ -90,7 +90,7 @@ This interface is used to generate JSON-RPC code. This API is used by the system
 ### Interface Methods
 | Method Name | In Parameters | Out Parameters | Description |
 |----------|----------|----------|----------|
-| install | packageId - string <br><br> version - string <br><br> additionalMetadata <br> -Name/Value pairs <br><br> fileLocator - string | returns: Core::ERROR_NONE on success and Core::ERROR_GENERAL on error <br><br>failReason - enum (optional) <br> -signatureVerificationFailure <br> -packageMismatchFailure <br> -invalidMetadataFailure <br> -persistenceFailure | additionalMetadata can be customized per partner like Rogers vs Comcast which can be used alongside the package manifest.  PreloadPriority can be different per partner.|
+| install | packageId - string <br><br> version - string <br><br> additionalMetadata <br> -Name/Value pairs <br><br> fileLocator - string | returns: Core::ERROR_NONE on success and Core::ERROR_GENERAL on error <br><br>failReason - enum (optional) <br> -signatureVerificationFailure <br> -packageMismatchFailure <br> -invalidMetadataFailure <br> -persistenceFailure | additionalMetadata can be customized per partner which can be used alongside the package manifest.  PreloadPriority can be different per partner.|
 | uninstall | packageId - string  | returns: Core::ERROR_NONE on success and Core::ERROR_GENERAL on error <br><br> errorReason-string| Locked app can be uninstalled but it has to wait till the app is unloaded. When the lock count becomes zero, state will be verified for UninstallBlocked and then cleaned up. <br><br>App is not installed is an error. |
 | listPackages | None | returns: Core::ERROR_NONE on success and Core::ERROR_GENERAL on error <br><br> packages - [ { <br><br> packageId - string <br><br> version - string <br><br> packageState - PackageLifecycleState Enum <br><br> digest - string  <br><br> sizeKb - long <br><br> } ] | |
 | config | packageId - String <br><br> version - String| returns: Core::ERROR_NONE on success and Core::ERROR_GENERAL on error <br><br> configObject - Runtime Config Object | |
