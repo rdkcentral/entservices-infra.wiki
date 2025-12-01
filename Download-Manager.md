@@ -31,7 +31,7 @@ This interface is used to generate JSON-RPC code. This API is used by the RDK to
 | Method Name | In Parameters | Out Parameters | Description |
 |----------|----------|----------|----------|
 | download | url - string <br><br> options - object (optional) <br> - priority - bool <br> - retries - uint_32 <br> - rateLimit - long | returns: Core::ERROR_NONE on success and Core::ERROR_GENERAL on error <br><br> downloadId - string | Adds the Download Request to either a priority queue or regular queue, result has to be immediately returned. <br><br> Caller would need to listen to onAppDownloadStatus  event for asynchronous updates. <br><br> Download Rate limiting will be in the measure of Bytes per second (existing AI feature) <br><br> Default Retry needs to be decided 2 or 3 (implementation detail). <br><br> Retries need to be on specific HTTP error codes, for eg not retry for 404.|
-| getStorageDetails | None | returns: Core::ERROR_NONE on success and Core::ERROR_GENERAL on error <br><br> quotaKb - string <br><br> usedKb - string |          |
+| getStorageDetails | None | returns: Core::ERROR_NONE on success and Core::ERROR_GENERAL on error <br><br> quotaKb - uint <br><br> usedKb - uint |          |
 | pause | downloadId - string | returns: Core::ERROR_NONE on success and Core::ERROR_GENERAL on error | |
 | resume | downloadId - string | returns: Core::ERROR_NONE on success and Core::ERROR_GENERAL on error | |
 | rateLimit | downloadId - string <br><br> limit - long | returns: Core::ERROR_NONE on success and Core::ERROR_GENERAL on error | |
