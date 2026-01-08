@@ -463,7 +463,7 @@ None
 | getZOrder | clientId - string | returns: Core::ERROR_NONE on success and Core::ERROR_GENERAL on error | Returns the z-order of an app |
 | enableInactivityReporting | enable - boolean | returns: Core::ERROR_NONE on success and Core::ERROR_GENERAL on error  | Enable inactivity reporting |
 | setInactivityInterval | interval - integer (in minutes) | returns: Core::ERROR_NONE on success and Core::ERROR_GENERAL on error  | Sets the inactivity notification interval.  The interval is in minutes |
-| resetInactivityTime | None | returns: Core::ERROR_NONE on success and Core::ERROR_GENERAL on error  | Resets the inactivity notification interval. |
+| resetInactivityTime | None | returns: Core::ERROR_NONE on success and Core::ERROR_GENERAL on error  | Resets the inactivity notification time to 0. |
 | renderReady | clientId - string | returns: Core::ERROR_NONE on success and Core::ERROR_GENERAL on error  |  Returns true if the application has rendered first frame, false if it has not yet. <br><br> This will return the desired value for onReady |
 | enableDisplayRender | clientId - string <br><br> enable - boolean | returns: Core::ERROR_NONE on success and Core::ERROR_GENERAL on error | This will enable/disable the rendering of a Wayland display in the window manager.  The default value is true (enabled) <br><br> When switching between disabled → enabled then the window manager will send a new onReady event on first frame <br><br> A display's render will be disabled when in a suspended state. |
 
