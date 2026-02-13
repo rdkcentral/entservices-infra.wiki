@@ -9,6 +9,7 @@ This interface is used to generate JSON-RPC code. This API is used by the SceneS
 | Method Name | Arguments | Notifies | Description |
 |----------|----------|----------|----------|
 | onAppInstallationStatus | None | array - object (as a string) <br> - packageId - string <br> - version - string <br> - state - enum <br> -- installed <br> -- installFailure <br> - failReason - enum (optional) <br> -- signatureVerificationFailure <br> -- persistenceFailure | Emitted when the installation of a preinstalled app succeeds or fails |
+| onComplete | None | None | Emitted when the installation of all preinstalled apps completes.  This is a response when startPreinstall is complete. |
 
 
 ## Interface Methods
